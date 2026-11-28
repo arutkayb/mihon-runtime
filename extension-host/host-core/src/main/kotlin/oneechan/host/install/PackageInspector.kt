@@ -7,17 +7,6 @@ import suwayomi.tachidesk.manga.impl.util.AndroidManifestParser
 import suwayomi.tachidesk.manga.impl.util.PackageTools
 import java.nio.file.Path
 
-/** Everything the installer needs from an extension package's manifest and signature. */
-data class PackageMeta(
-    val packageName: String,
-    val versionName: String,
-    val versionCode: Long,
-    val label: String?,
-    val reqFeatures: List<String>,
-    val metaData: Map<String, String>,
-    val signatureHashes: List<String>,
-)
-
 object PackageInspector {
     fun inspectApk(apk: Path): PackageMeta {
         val info = PackageTools.getPackageInfo(apk)

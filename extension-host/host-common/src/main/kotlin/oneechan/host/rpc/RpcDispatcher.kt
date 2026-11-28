@@ -15,14 +15,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.serializer
-import oneechan.host.ExtensionHost
-import oneechan.host.webview.WebViewCalls
+import oneechan.host.CommonExtensionHost
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Routes RPC requests to [ExtensionHost] and supports cancellation by request id. */
+/** Routes RPC requests to [CommonExtensionHost] and supports cancellation by request id. */
 class RpcDispatcher(
-    private val host: ExtensionHost,
+    private val host: CommonExtensionHost,
 ) {
     private val json = host.json
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -41,10 +40,10 @@ class RpcDispatcher(
             put("net.cookies.set", typed<CookiesParams, Unit> { host.storeCookies(it.url, it.cookies) })
             put("net.cookies.clear", unit { host.clearCookies() })
 
-            put("webview.event", typed<WebViewEventParams, AcceptedDto> { WebViewCalls.event(it) })
-            put("webview.intercept", typed<WebViewRequestParams, WebViewInterceptResult> { WebViewCalls.intercept(it) })
-            put("webview.overrideUrl", typed<WebViewRequestParams, WebViewOverrideResult> { WebViewCalls.overrideUrl(it) })
-            put("webview.jsCall", typed<WebViewJsCallParams, WebViewJsCallResult> { WebViewCalls.jsCall(it) })
+            put("webview.event", typed<WebViewEventParams, AcceptedDto> { host.platform.webViewEvent(it) })
+            put("webview.intercept", typed<WebViewRequestParams, WebViewInterceptResult> { host.platform.webViewIntercept(it) })
+            put("webview.overrideUrl", typed<WebViewRequestParams, WebViewOverrideResult> { host.platform.webViewOverrideUrl(it) })
+            put("webview.jsCall", typed<WebViewJsCallParams, WebViewJsCallResult> { host.platform.webViewJsCall(it) })
 
             put("repo.list", unit { host.repoList() })
             put("repo.add", typed<RepoUrlParams, RepoDto> { host.repoAdd(it.url) })

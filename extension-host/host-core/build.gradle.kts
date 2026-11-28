@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":host-common"))
     api(project(":source-api"))
     implementation(libs.apksig)
     implementation(libs.commonscompress)
