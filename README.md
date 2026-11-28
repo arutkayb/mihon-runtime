@@ -33,7 +33,9 @@ response bodies cross JNI as raw bytes, never as base64 the interpreter would ha
 | Path | What it is |
 |---|---|
 | `extension-host/` | The Kotlin extension host (Gradle). Reuses Suwayomi's AndroidCompat and source API (submodule `vendor/suwayomi`, plus overlays), installs and trusts extensions the way Mihon does, and answers the JSON-RPC protocol. |
-| `extension-host/host-core/` | Repos, installs, the source registry and the RPC dispatcher. |
+| `extension-host/host-common/` | Repos, installs, trust, the source registry and the RPC dispatcher, for every platform. `HostPlatform` holds what differs per platform. |
+| `extension-host/host-core/` | The JVM platform (desktop and iOS): AndroidCompat, dex2jar, and extension HTTP and WebViews handed to the app. |
+| `extension-host/host-android/` | The Android platform: Mihon's extension API, network code and class loader in ART. An Android library that the app's Android build includes; this repository's Gradle build does not. |
 | `extension-host/host-embedded/` | The jar the app embeds; its JNI entry points are called by the app's native shim. |
 | `extension-host/host-desktop/` | A development host serving the same protocol over HTTP + Server-Sent Events. |
 | `extension-host/android-stubs/` | Android API stub jar generated from AOSP's Apache-2.0 API signature. |

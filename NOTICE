@@ -18,6 +18,14 @@ This repository builds on, and its builds incorporate, the following projects:
   OpenJDK class library and native libraries from openj9-openjdk-jdk21, GPL-2.0 with the Classpath
   Exception. jvm-ios fetches their sources at pinned commits; the patches applied to them are in
   jvm-ios/patches and are licensed like the files they modify.
+- Mihon (https://github.com/mihonapp/mihon, commit f8e30a86086020aaee1e89a9d015373b1a4ff026),
+  Apache-2.0, Copyright the Mihon and Tachiyomi contributors. extension-host/host-android/src/main/kotlin
+  holds copies of its extension API (source-api: eu/kanade/tachiyomi/source, util/JsoupExtensions.kt),
+  its network code (core/common: eu/kanade/tachiyomi/network, util/system/WebViewUtil.kt,
+  tachiyomi/core/common/util/lang/RxCoroutineBridge.kt) and its class loader
+  (app: mihon/data/dalvik/DelegateLastClassLoaderCompat.kt). Files we changed say so in their first
+  line; the others are unmodified. host-android's ExtensionLoader checks and preference screens follow
+  Mihon's app/src/main/java/eu/kanade/tachiyomi/extension/util/ExtensionLoader.kt.
 - Library dependencies of the extension host resolved by Gradle (see extension-host/gradle and
   the version catalogs), each under its own licence.
 
