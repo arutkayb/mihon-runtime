@@ -19,7 +19,7 @@ object FilterCodec {
         when (filter) {
             is Filter.Header -> FilterDto.Header(filter.name)
             is Filter.Separator -> FilterDto.Separator(filter.name)
-            is Filter.Select<*> -> FilterDto.Select(filter.name, filter.displayValues, filter.state)
+            is Filter.Select<*> -> FilterDto.Select(filter.name, filter.values.map { it.toString() }, filter.state)
             is Filter.Text -> FilterDto.Text(filter.name, filter.state)
             is Filter.CheckBox -> FilterDto.CheckBox(filter.name, filter.state)
             is Filter.TriState -> FilterDto.TriState(filter.name, filter.state)
