@@ -23,7 +23,7 @@ tasks.test {
         if (!project.hasProperty("live")) excludeTags("live")
         if (!project.hasProperty("bulk")) excludeTags("bulk")
     }
-    listOf("bulkRepo", "bulkLimit", "bulkApk").forEach { key -> project.findProperty(key)?.let { systemProperty("oneechan.$key", it) } }
+    listOf("bulkRepo", "bulkLimit", "bulkApk", "bulkLang").forEach { key -> project.findProperty(key)?.let { systemProperty("oneechan.$key", it) } }
     systemProperty("oneechan.reportDir", layout.buildDirectory.dir("reports/bulk-scan").get().asFile.absolutePath)
     maxHeapSize = if (project.hasProperty("bulk")) "6g" else "1g"
     // Extensions are R8-optimized for ART, whose verifier accepts code the JVM verifier rejects

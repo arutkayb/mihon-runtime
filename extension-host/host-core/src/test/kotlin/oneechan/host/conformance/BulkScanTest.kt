@@ -36,7 +36,7 @@ import kotlin.io.path.writeText
  * Installs every extension of a repo (default keiyoushi), instantiates every source, builds filter
  * lists and preference screens, and statically resolves every class/method/field the extension
  * references outside its own jar. Run: `./gradlew :host-core:test -Pbulk --tests '*BulkScan*'`
- * (optional `-PbulkRepo=<url> -PbulkLimit=N -PbulkApk=true`). Report: build/reports/bulk-scan.
+ * (optional `-PbulkRepo=<url> -PbulkLimit=N -PbulkApk=true -PbulkLang=en`). Report: build/reports/bulk-scan.
  */
 @Tag("bulk")
 class BulkScanTest {
@@ -71,12 +71,13 @@ class BulkScanTest {
         val repo = System.getProperty("oneechan.bulkRepo") ?: "https://github.com/keiyoushi/extensions/raw/repo/index.pb"
         val limit = System.getProperty("oneechan.bulkLimit")?.toIntOrNull() ?: Int.MAX_VALUE
         val forceApk = System.getProperty("oneechan.bulkApk") == "true"
+        val lang = System.getProperty("oneechan.bulkLang")
         val root = Files.createTempDirectory("oneechan-bulk")
         val events = LinkedBlockingQueue<RpcEvent>()
         val host = ExtensionHost(HostPaths(root.resolve("d"), root.resolve("c"), root.resolve("t"))) { events.add(it) }
 
         runBlocking { host.repoAdd(repo) }
-        val offers = host.repos.available().groupBy { it.pkgName }.map { (_, v) -> v.maxBy { it.versionCode } }.sortedBy { it.pkgName }.take(limit)
+        val offers = host.repos.available().filter { lang == null || it.lang == lang }.groupBy { it.pkgName }.map { (_, v) -> v.maxBy { it.versionCode } }.sortedBy { it.pkgName }.take(limit)
         val modules = HashMap<String, Int>()
         val unresolvedCounts = HashMap<String, Int>()
         val results = mutableListOf<ExtensionResult>()
