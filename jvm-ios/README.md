@@ -205,6 +205,7 @@ where that MXBean call throws, the last `-Xverify[:...]` input argument decides
 | `openj9-build-without-jit` | `OMR_COMPILER=OFF` skips `runtime/compiler` |
 | `openj9-libffi-no-cfi-on-apple` | Xcode 26+ rejects the bundled libffi's aarch64 CFI directives |
 | `openj9-jit-honour-disable-warnings-as-errors` | macOS sanity build: newer clang warnings in the JIT |
+| `openj9-jimage-zip-in-executable` | `JVM_LoadZipLibrary` returns the process scope on Apple platforms when it has `ZIP_InflateFully`: libjimage `dlsym`s that handle, and in the static build the port library's handle is a table entry, so a compressed `lib/modules` crashed the VM |
 | `openj9-static-ras-struct-on-apple-arm64` | `rasdump.c`: the static RAS struct on macOS and iOS arm64. Without compressed references OpenJ9 probes every page below 4 GB for it, which is all `__PAGEZERO` on arm64, then uses the static struct anyway (about 165 ms per boot on an iPhone 18 Pro) |
 
 Applied to pristine trees, they reproduce the working trees exactly (20 files). `work/` was rebuilt
