@@ -4,7 +4,9 @@
 #   jre/                          jlinked java.home (the classes are the same for device and simulator)
 #   jre/lib/oneechan-jvm.options  the VM's option list (EmbeddedRuntime reads it)
 #   host/oneechan-host.jar        the extension host (extension-host/host-embedded)
-#   jvm.xcconfig                  per-SDK link flags: the VM and the JDK's native libraries, static
+#   jvm.xcconfig                  per-SDK link flags: the VM and the JDK's native libraries, static;
+#                                 the header search path of include/
+#   include/                      jni.h and jni_md.h for the app's shim
 #   licenses/<component>/         licence and notice files of what is linked in (bundled; read by the
 #                                 app's Tools/licenses)
 # The app boots it over JNI (OneechanJVM shim); builds without it fall back to a development host.
@@ -29,6 +31,7 @@ SRC="$W/openj9-jdk21"
 conf_of() { case "$1" in iphoneos) echo ios-aarch64-openj9-release ;; iphonesimulator) echo iossim-aarch64-openj9-release ;; esac; }
 build_of() { echo "$SRC/build/$(conf_of "$1")"; }
 mkdir -p "$OUT/host" "$W/trash"
+OUT="$(cd "$OUT" && pwd)"
 
 # 1. The host jar.
 (cd "$ROOT/extension-host" && ./gradlew --console=plain -q :host-embedded:shadowJar)
@@ -62,7 +65,12 @@ cp "$HERE/jvm-options/openj9.options" "$OUT/jre/lib/oneechan-jvm.options"
     python3 -I "$HERE/prelink-openj9-ios.py" "$p" "$B" "$P" >&2
     echo "JVM_LDFLAGS[sdk=$p*] = $(cat "$P/link-flags.txt")"
   done
+  # The JNI headers for the app's shim (the same for both SDKs).
+  echo "JVM_HEADER_SEARCH_PATHS = $OUT/include"
 } > "$OUT/jvm.xcconfig"
+mkdir -p "$OUT/include"
+I="$(build_of "$platform")/support/modules_include/java.base"
+cp "$I/jni.h" "$I/darwin/jni_md.h" "$OUT/include/"
 
 # 4. Licence and notice files of the linked-in components (bundled with the app; Tools/licenses
 #    reads them too). The runtime image's own notices are in jre/legal.
