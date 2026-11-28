@@ -9,6 +9,7 @@
 #   include/                      jni.h and jni_md.h for the app's shim
 #   licenses/<component>/         licence and notice files of what is linked in (bundled; read by the
 #                                 app's Tools/licenses)
+#   licenses/SOURCE_OFFER.txt     the written offer for the corresponding source (SOURCE_URL)
 # The app boots it over JNI (OneechanJVM shim); builds without it fall back to a development host.
 #
 # The VM is Eclipse OpenJ9 0.61 + OMR (used under Apache-2.0) with the OpenJDK 21 class library
@@ -106,6 +107,23 @@ component libffi "libffi" "pre-3.5, as bundled and modified in OpenJ9 0.61.0 (ru
 sed -n '/^  Copyright (C)/,/^  Jean-loup Gailly/p' "$SRC/openj9/runtime/include/zlib.h" | sed 's/^  //' > "$L/zlib/LICENSE"
 component zlib "zlib" "1.3.2, as bundled and modified in OpenJ9 0.61.0 (runtime/zlib, libj9zlib)" "Zlib" "Zlib" \
   "https://github.com/eclipse-openj9/openj9/tree/openj9-0.61.0/runtime/zlib" "OpenJ9's j9zlib, statically linked into the app binary (the JDK's libzip links the JDK's own bundled zlib, covered by java.base's zlib notice)"
+
+# The written offer for the corresponding source, shown with the licences in the app.
+SOURCE_URL="${SOURCE_URL:-https://github.com/arutkayb/mihon-runtime}"
+cat > "$L/SOURCE_OFFER.txt" <<EOF
+Source code of the extension runtime
+
+The app contains the OpenJDK class library and its native libraries (GPL-2.0 with the Classpath
+Exception), Eclipse OpenJ9 and Eclipse OMR, and MPL-2.0 components of the extension host, some of
+them modified. Their complete corresponding source code, with the modifications (jvm-ios/patches,
+the extension-host overlays) and the scripts that build them, is at $SOURCE_URL, commit
+$(git -C "$ROOT" rev-parse --short=12 HEAD).
+
+Written offer: for at least three years after a version of the app was last distributed, anyone may
+obtain the complete corresponding source code of these components for that version, on request, at
+no more than the cost of physically performing the distribution. To request it, open an issue at
+$SOURCE_URL/issues.
+EOF
 
 sed 's/ -force_load / … /g' "$OUT/jvm.xcconfig" | cut -c1-140
 du -sh "$OUT/jre" "$OUT/host/oneechan-host.jar" "$L"
