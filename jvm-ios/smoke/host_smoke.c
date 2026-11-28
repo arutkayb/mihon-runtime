@@ -5,7 +5,11 @@
 // body to a file) (jvm-ios/smoke-openj9-ios.sh host).
 //   host_smoke JAVA_HOME HOST_JAR OPTIONS_FILE WORK_DIR
 // Exit status: 0 ok, 1 the host failed to start or answer, or a body changed.
+#ifdef MIHON_SHIM
+#include "mihon_shim_compat.h"
+#else
 #include "oneechan_jvm.h"
+#endif
 
 #include <mach/mach.h>
 

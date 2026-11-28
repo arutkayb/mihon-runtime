@@ -8,7 +8,8 @@
 #         (OneechanJVM/oneechan_jvm.c) with the bundled VM option file and calls host.hello.
 #   ./smoke-openj9-ios.sh iphonesimulator|iphoneos [vm|host] [JAVA_HOME]
 # JAVA_HOME defaults to work/openj9-embedded/jre (`EMBEDDED_DIR=work/openj9-embedded ./package.sh`).
-# host needs SHIM_DIR: the app's native shim sources (ios/Packages/OneechanKit/Sources/OneechanJVM).
+# host needs SHIM_DIR: the app's native shim sources (Oneechan: ios/Packages/OneechanKit/Sources/OneechanJVM;
+# Mangapera: ios/Runner/MihonRuntime).
 # SIM_NAME (default OpenJ9-iPhone17) names the simulator; it must exist.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -40,12 +41,18 @@ if [ "$MODE" = vm ]; then
     "$HERE/smoke/openj9_smoke.c" "${FLAGS[@]}" -o "$S/openj9_smoke" 2>&1 | { grep -v 'ignoring duplicate libraries' || true; }
   ls -l "$S/openj9_smoke"
 else
-  [ -f "$SHIM/oneechan_jvm.c" ] || { echo "set SHIM_DIR to the app's OneechanJVM sources (ios/Packages/OneechanKit/Sources/OneechanJVM)"; exit 1; }
+  [ -f "$SHIM/oneechan_jvm.c" ] || [ -f "$SHIM/mihon_jvm.c" ] || { echo "set SHIM_DIR to the app's shim sources (Oneechan: ios/Packages/OneechanKit/Sources/OneechanJVM; Mangapera: ios/Runner/MihonRuntime)"; exit 1; }
   [ -f "$HOST_JAR" ] || (cd "$HERE/../extension-host" && JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}" ./gradlew --console=plain -q :host-embedded:shadowJar)
   # The shim with its android.graphics (CoreGraphics) and QuickJs (JavaScriptCore) backends, as the app links it.
-  "$CC" -O1 -I"$SHIM/include" -I"$SHIM/jni" "$HERE/smoke/host_smoke.c" "$SHIM/oneechan_jvm.c" "$SHIM/oneechan_graphics.c" \
-    "$SHIM/oneechan_js.c" "${FLAGS[@]}" -framework CoreGraphics -framework ImageIO -framework CoreText -framework Accelerate \
-    -framework JavaScriptCore -o "$S/host_smoke" 2>&1 | { grep -v 'ignoring duplicate libraries' || true; }
+  if [ -f "$SHIM/mihon_jvm.c" ]; then
+    # The Mangapera shim: mihon_jvm.c and its android.graphics (CoreGraphics) backend; JavaScript runs on Rhino.
+    SHIM_ARGS=(-DMIHON_SHIM -I"$SHIM" -I"$HERE/smoke" -I"$B/support/modules_include/java.base" -I"$B/support/modules_include/java.base/darwin"
+      "$SHIM/mihon_jvm.c" "$SHIM/mihon_graphics.c")
+  else
+    SHIM_ARGS=(-I"$SHIM/include" -I"$SHIM/jni" "$SHIM/oneechan_jvm.c" "$SHIM/oneechan_graphics.c" "$SHIM/oneechan_js.c" -framework JavaScriptCore)
+  fi
+  "$CC" -O1 "$HERE/smoke/host_smoke.c" "${SHIM_ARGS[@]}" "${FLAGS[@]}" -framework CoreGraphics -framework ImageIO -framework CoreText \
+    -framework Accelerate -o "$S/host_smoke" 2>&1 | { grep -v 'ignoring duplicate libraries' || true; }
   ls -l "$S/host_smoke"
 fi
 [ "$PLATFORM" = iphonesimulator ] || { echo "linked for the device (not run)"; exit 0; }
