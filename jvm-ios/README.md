@@ -288,5 +288,7 @@ After repackaging, regenerate the app's notices with `make licenses`.
   to `http.proxyHost` and so on, because extension HTTP goes through the app.
 - No shared classes cache (`-Xshareclasses:none`). On macOS, OpenJ9 with SCC started 0.18 s faster;
   a cache inside the app container is worth trying.
-- `jre/lib/modules` is not compressed. `JLINK_EXTRA="--compress zip-6"` roughly
-  halves it, but class loading then pays for the inflation.
+- `jre/lib/modules` is compressed with `--compress zip-6` by default (`package.sh`; `JLINK_EXTRA=`
+  packs it uncompressed): 90.8 MB -> 39.7 MB. On the iPhone 17 Pro Max simulator (iOS 26.5) the host
+  started in the same time either way (`EmbeddedBridge.start` 0.93-1.00 s compressed, 0.99 s not;
+  2026-11-29, Mangapera app).

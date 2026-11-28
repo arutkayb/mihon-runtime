@@ -28,6 +28,10 @@ export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/
 # locale data that extensions use to decode pages and parse dates, and zipfs.
 MODULES="${MODULES:-java.base,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.scripting,java.sql,jdk.charsets,jdk.dynalink,jdk.localedata,jdk.management,jdk.unsupported,jdk.zipfs}"
 
+# lib/modules is zip-compressed (90.8 -> 39.7 MB, no measurable boot cost on the simulator);
+# JLINK_EXTRA= (empty) packs it uncompressed.
+export JLINK_EXTRA="${JLINK_EXTRA---compress zip-6}"
+
 SRC="$W/openj9-jdk21"
 conf_of() { case "$1" in iphoneos) echo ios-aarch64-openj9-release ;; iphonesimulator) echo iossim-aarch64-openj9-release ;; esac; }
 build_of() { echo "$SRC/build/$(conf_of "$1")"; }
@@ -43,12 +47,12 @@ platform=""
 for p in iphoneos iphonesimulator; do [ -d "$(build_of $p)/jdk/modules/java.base" ] && { platform=$p; break; }; done
 [ -n "$platform" ] || { echo "No iOS OpenJ9 build: run build-openj9-ios.sh first"; exit 1; }
 # Also when the build's classes changed since (a rebuilt or patched class library), or jlink-ios.sh did.
-if [ ! -f "$OUT/jre/lib/modules" ] || [ "$(cat "$OUT/jre.modules" 2>/dev/null)" != "openj9:$MODULES" ] \
+if [ ! -f "$OUT/jre/lib/modules" ] || [ "$(cat "$OUT/jre.modules" 2>/dev/null)" != "openj9:$MODULES:$JLINK_EXTRA" ] \
    || [ -n "$(find "$(build_of "$platform")/jdk/modules" -newer "$OUT/jre/lib/modules" -print -quit)" ] \
    || [ "$HERE/jlink-ios.sh" -nt "$OUT/jre/lib/modules" ]; then
   [ ! -e "$OUT/jre" ] || mv "$OUT/jre" "$W/trash/jre.$$.$RANDOM"
   "$HERE/jlink-ios.sh" "$platform" "$OUT/jre" "$MODULES"
-  echo "openj9:$MODULES" > "$OUT/jre.modules"
+  echo "openj9:$MODULES:$JLINK_EXTRA" > "$OUT/jre.modules"
 fi
 # jlink links duplicate legal notices to java.base's; the app bundle gets plain files instead.
 find "$OUT/jre" -type l | while read -r link; do cp -L "$link" "$link.tmp" && mv -f "$link.tmp" "$link"; done
