@@ -2,6 +2,39 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.shadowjar)
+    id("app.cash.licensee")
+}
+
+// The iOS app ships this jar. No GPL or AGPL library may enter it; weak copyleft (MPL, EPL, a
+// dual LGPL offer) is allowed by the app's license rules.
+licensee {
+    allow("Apache-2.0")
+    allow("MIT")
+    allow("MIT-0")
+    allow("BSD-2-Clause")
+    allow("BSD-3-Clause")
+    allow("ISC")
+    allow("Zlib")
+    allow("Unicode-3.0")
+    allow("Unicode-DFS-2016")
+    allow("CC0-1.0")
+    allow("MPL-2.0")
+    allow("EPL-1.0")
+    allow("EPL-2.0")
+    // POMs that name a license only by URL; each license file was read.
+    allowUrl("https://github.com/null2264/injekt-koin/blob/master/LICENSE") { because("MIT") }
+    allowUrl("https://github.com/usefulness/webp-imageio/blob/master/LICENSE") { because("Apache-2.0") }
+    allowUrl("https://raw.githubusercontent.com/unicode-org/icu/maint/maint-78/LICENSE") { because("Unicode-3.0") }
+    allowUrl("https://github.com/haraldk/TwelveMonkeys#license") { because("BSD-3-Clause") }
+    allowUrl("https://github.com/hsiafan/apk-parser/blob/master/LICENSE.txt") { because("BSD-2-Clause") }
+    allowUrl("http://antlr.org/license.html") { because("BSD-3-Clause") }
+    allowUrl("https://www.antlr.org/license.html") { because("BSD-3-Clause") }
+    allowUrl("https://www.bouncycastle.org/licence.html") { because("MIT (Bouncy Castle Licence)") }
+    allowUrl("https://jsoup.org/license") { because("MIT") }
+    allowUrl("http://www.mozilla.org/MPL/2.0/index.txt") { because("MPL-2.0") }
+    allowUrl("https://asm.ow2.io/license.html") { because("BSD-3-Clause") }
+    allowUrl("https://opensource.org/license/mit") { because("MIT") }
+    allowDependency("com.github.Aliucord", "axml", "ed26565eb0") { because("Apache-2.0 (LICENSE.txt of the repo)") }
 }
 
 dependencies {
