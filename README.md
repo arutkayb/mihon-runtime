@@ -1,8 +1,12 @@
-# Oneechan runtime
+# mihon-runtime
 
-The extension runtime of [Oneechan](https://github.com/leros1337/oneechan), an iOS manga reader. It
-runs unmodified Tachiyomi/Mihon extensions (Android APKs, or the JVM jars some repos publish) on the
-iPhone itself, with no server. Repo indexes are fetched, extensions downloaded, verified, converted
+The extension runtime of Mangapera, a manga reader for Android and iOS. It is a fork of the
+[Oneechan runtime](https://github.com/leros1337/oneechan-runtime), the runtime of the iOS manga reader
+[Oneechan](https://github.com/leros1337/oneechan).
+
+It runs unmodified Tachiyomi/Mihon extensions (Android APKs, or the JVM jars some repos publish) on the
+iPhone itself, with no server. On Android, `extension-host/host-android` loads the extensions in ART,
+as Mihon does. Repo indexes are fetched, extensions downloaded, verified, converted
 from dex with dex2jar and loaded, all on the device.
 
 ## How it works
@@ -64,8 +68,9 @@ the host jar, the link flags and the licence files.
 EMBEDDED_DIR=/path/to/app/ios/Embedded jvm-ios/package.sh   # default: build/embedded
 ```
 
-Inside the app repository this repository is the `oneechan-runtime/` submodule, and `make jvm-ios` does the
-above.
+In the Mangapera app this repository is the `third_party/mihon-runtime` submodule. The app's iOS build
+reads the package from `jvm-ios/work/openj9-embedded`, so package with
+`EMBEDDED_DIR=jvm-ios/work/openj9-embedded jvm-ios/package.sh`.
 
 ## Tests
 
@@ -82,10 +87,10 @@ app; see `jvm-ios/README.md`.
 ## The contract
 
 `contract/fixtures/*.json` are examples of every RPC request, response and event. The Kotlin tests
-check that the host writes exactly these, and the app's Swift tests check that it reads them. The
+check that the host writes exactly these, and the app's tests check that it reads them. The
 protocol only grows: fields and calls are added, never changed or removed.
-`contract/fixtures/backup/` holds small synthetic Mihon, Oneechan and Tachimanga backups for the
-app's backup tests.
+`contract/fixtures/backup/` holds small synthetic Mihon, Oneechan and Tachimanga backups for
+Oneechan's backup tests.
 
 ## Licence
 
