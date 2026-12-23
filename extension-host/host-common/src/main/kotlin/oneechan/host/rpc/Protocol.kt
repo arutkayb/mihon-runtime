@@ -37,6 +37,8 @@ data class RpcErrorDto(
     val sourceId: String? = null,
     /** Trimmed stack trace for extension and internal failures (bug reports, diagnostics). */
     val stack: String? = null,
+    /** The User-Agent of the request that met a Cloudflare challenge; the clearance is bound to it. */
+    val userAgent: String? = null,
 )
 
 @Serializable

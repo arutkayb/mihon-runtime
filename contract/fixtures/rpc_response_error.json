@@ -2,10 +2,10 @@
     "id": "43",
     "error": {
         "code": "CLOUDFLARE",
-        "message": "Blocked by Cloudflare: timeout",
+        "message": "Blocked by Cloudflare: bypass disabled",
         "retryable": true,
-        "httpStatus": 403,
         "url": "https://example.org/x",
-        "sourceId": "7266875667263635239"
+        "sourceId": "7266875667263635239",
+        "userAgent": "Mozilla/5.0 Test"
     }
 }

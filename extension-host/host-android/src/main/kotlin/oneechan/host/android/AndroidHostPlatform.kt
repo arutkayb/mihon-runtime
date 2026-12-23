@@ -50,7 +50,7 @@ class AndroidHostPlatform(
     private val loader = AndroidExtensionLoader(app)
     private val preferenceScreens = AndroidPreferences(app)
 
-    override fun boot(paths: HostPaths) = registerInjekt(app, scope)
+    override fun boot(paths: HostPaths) = registerInjekt(app)
 
     private val network: NetworkHelper get() = Injekt.get()
 
@@ -135,10 +135,7 @@ class AndroidHostPlatform(
         /** What extensions take from Injekt, as Mihon's MetroInjektRegistrar exposes it. */
         @OptIn(ExperimentalSerializationApi::class)
         @Synchronized
-        fun registerInjekt(
-            app: Application,
-            scope: CoroutineScope,
-        ) {
+        fun registerInjekt(app: Application) {
             if (registered) return
             Injekt.addSingleton<Application>(app)
             Injekt.addSingleton<Context>(app)
@@ -149,7 +146,7 @@ class AndroidHostPlatform(
                 },
             )
             Injekt.addSingleton<ProtoBuf>(ProtoBuf)
-            Injekt.addSingleton<NetworkHelper>(NetworkHelper(app, scope))
+            Injekt.addSingleton<NetworkHelper>(NetworkHelper(app))
             Injekt.addSingleton<JavaScriptEngine>(JavaScriptEngine(app))
             registered = true
         }

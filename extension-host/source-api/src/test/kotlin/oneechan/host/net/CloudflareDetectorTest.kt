@@ -5,30 +5,20 @@ import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.assertEquals
 
 class CloudflareDetectorTest {
-    @ParameterizedTest(name = "{0} server={1} cf-mitigated={2} -> {3}")
+    @ParameterizedTest(name = "cf-mitigated={0} -> {1}")
     @CsvSource(
         nullValues = ["null"],
         value = [
-            "403, cloudflare, null, true",
-            "503, cloudflare, null, true",
-            "429, cloudflare, null, true",
-            "403, cloudflare-nginx, null, true",
-            "403, Cloudflare, null, true",
-            "200, cloudflare, null, false",
-            "404, cloudflare, null, false",
-            "403, nginx, null, false",
-            "403, null, null, false",
-            "200, nginx, challenge, true",
-            "403, null, Challenge, true",
-            "200, cloudflare, other, false",
+            "challenge, true",
+            "Challenge, true",
+            "other, false",
+            "null, false",
         ],
     )
-    fun `classifies challenge responses like Tachimanga`(
-        code: Int,
-        server: String?,
+    fun `only the header marks a challenge`(
         cfMitigated: String?,
         expected: Boolean,
     ) {
-        assertEquals(expected, CloudflareDetector.isChallenge(code, server, cfMitigated))
+        assertEquals(expected, CloudflareDetector.isChallenge(cfMitigated))
     }
 }

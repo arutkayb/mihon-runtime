@@ -27,7 +27,7 @@ fun Throwable.toRpcError(
     return when (error) {
         is RpcException -> RpcErrorDto(error.code, error.message, error.retryable, error.httpStatus, error.url, sid, error.cause?.trimmedStack())
         is CancellationException -> RpcErrorDto(ErrorCode.CANCELLED, "Cancelled", sourceId = sid)
-        is CloudflareBlockedException -> RpcErrorDto(ErrorCode.CLOUDFLARE, error.message ?: "Blocked by Cloudflare", retryable = true, url = error.url, sourceId = sid)
+        is CloudflareBlockedException -> RpcErrorDto(ErrorCode.CLOUDFLARE, error.message ?: "Blocked by Cloudflare", retryable = true, url = error.url, sourceId = sid, userAgent = error.userAgent)
         is HttpException -> RpcErrorDto(ErrorCode.HTTP, error.message ?: "HTTP error ${error.code}", retryable = error.code >= 500 || error.code == 429, httpStatus = error.code, sourceId = sid)
         is SocketTimeoutException, is InterruptedIOException -> RpcErrorDto(ErrorCode.TIMEOUT, error.message ?: "Timed out", retryable = true, sourceId = sid)
         is IOException -> RpcErrorDto(ErrorCode.NETWORK, error.message ?: error.javaClass.simpleName, retryable = true, sourceId = sid)

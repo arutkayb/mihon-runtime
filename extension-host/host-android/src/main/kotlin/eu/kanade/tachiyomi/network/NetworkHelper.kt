@@ -6,7 +6,6 @@ import android.content.Context
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
-import kotlinx.coroutines.CoroutineScope
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -15,7 +14,6 @@ import kotlin.time.Duration.Companion.seconds
 
 class NetworkHelper(
     private val context: Context,
-    private val scope: CoroutineScope,
 ) {
     private val preferences = context.getSharedPreferences("mihon_host_network", Context.MODE_PRIVATE)
 
@@ -41,9 +39,8 @@ class NetworkHelper(
 
     val client: OkHttpClient by lazy {
         clientBuilder()
-            .addInterceptor(
-                CloudflareInterceptor(context, cookieJar, scope, ::defaultUserAgentProvider),
-            ).build()
+            .addInterceptor(CloudflareInterceptor())
+            .build()
     }
 
     /**

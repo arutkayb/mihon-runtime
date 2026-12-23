@@ -1,5 +1,6 @@
 package oneechan.host.net
 
+import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -7,20 +8,25 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-/** Response classification shared by the JVM fallback interceptor and the native transport. */
+/** Response classification shared by the interceptors of both hosts. */
 object CloudflareDetector {
-    private val serverNames = setOf("cloudflare", "cloudflare-nginx")
-    private val statusCodes = setOf(403, 429, 503)
+    /**
+     * The `cf-mitigated` header is the official sign of a challenge. A block page has the same status codes and
+     * server name, and no view can pass it.
+     * https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/
+     */
+    fun isChallenge(cfMitigated: String?): Boolean = cfMitigated.equals("challenge", ignoreCase = true)
 
-    fun isChallenge(
-        code: Int,
-        server: String?,
-        cfMitigated: String?,
-    ): Boolean {
-        if (cfMitigated.equals("challenge", ignoreCase = true)) return true
-        val isCloudflare = server?.trim()?.lowercase() in serverNames
-        return isCloudflare && code in statusCodes
-    }
+    /**
+     * The address a web view can load to get the challenge of [request]. A web view loads a page only with GET, and
+     * the clearance covers the whole site, so another method gives the site's root page.
+     */
+    fun challengeUrl(request: Request): String =
+        if (request.method == "GET") {
+            request.url.toString()
+        } else {
+            request.url.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
+        }
 }
 
 data class ChallengeRequest(
@@ -43,9 +49,11 @@ fun interface ChallengeSolver {
     fun solve(request: ChallengeRequest): ChallengeOutcome
 }
 
+/** [url] and [userAgent] are what a visible view needs to show the same challenge. */
 class CloudflareBlockedException(
     val url: String,
     val reason: String,
+    val userAgent: String? = null,
 ) : IOException("Blocked by Cloudflare: $reason")
 
 /**

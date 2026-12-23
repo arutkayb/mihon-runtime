@@ -27,7 +27,7 @@ response bodies cross JNI as raw bytes, never as base64 the interpreter would ha
 - **What Android would provide, the app provides.** The host asks the app for these over the same
   protocol:
   - network requests can go through the app's URLSession;
-  - Cloudflare challenges are solved in a WKWebView;
+  - a Cloudflare challenge fails the call with its address, so that the app can show it to the user;
   - extensions that drive an Android `WebView` get a WKWebView;
   - the QuickJs API runs on JavaScriptCore through the app's native shim, with Rhino as the
     fallback.

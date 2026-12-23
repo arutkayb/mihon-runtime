@@ -7,6 +7,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -112,5 +113,36 @@ class CloudflareInterceptorTest {
         NetworkPlatform.challengeSolver = ChallengeSolver { error("must not be called") }
         NetworkPlatform.bypassEnabled = false
         assertThrows<CloudflareBlockedException> { get() }
+    }
+
+    @Test
+    fun `the exception carries the address and the User-Agent of the request`() {
+        NetworkPlatform.bypassEnabled = false
+        val url = server.url("/page?a=1")
+        val error =
+            assertThrows<CloudflareBlockedException> {
+                client.newCall(Request.Builder().url(url).header("User-Agent", "Agent/1").build()).execute()
+            }
+        assertEquals(url.toString(), error.url)
+        assertEquals("Agent/1", error.userAgent)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a request that is not GET gives the root page of the site`() {
+        NetworkPlatform.bypassEnabled = false
+        val request = Request.Builder().url(server.url("/api?a=1")).post("{}".toRequestBody()).build()
+        val error = assertThrows<CloudflareBlockedException> { client.newCall(request).execute() }
+        assertEquals(server.url("/").toString(), error.url)
+    }
+
+    @Test
+    fun `a plain block page of a Cloudflare server passes through`() {
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest) =
+                    MockResponse.Builder().code(403).addHeader("Server", "cloudflare").body("blocked").build()
+            }
+        assertEquals("blocked", get())
     }
 }

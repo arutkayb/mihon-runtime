@@ -32,33 +32,35 @@ class CloudflareInterceptor(
         if (!response.isChallenge()) return response
 
         response.close()
+        val url = CloudflareDetector.challengeUrl(request)
+        val userAgent = request.header("User-Agent")
         if (!NetworkPlatform.bypassEnabled) {
-            throw CloudflareBlockedException(request.url.toString(), "bypass disabled")
+            throw CloudflareBlockedException(url, "bypass disabled", userAgent)
         }
 
         val outcome =
             coordinator.solve(
                 ChallengeRequest(
-                    url = request.url.toString(),
+                    url = url,
                     host = request.url.host,
                     method = request.method,
-                    userAgent = request.header("User-Agent"),
+                    userAgent = userAgent,
                 ),
             )
         if (outcome is ChallengeOutcome.Failed) {
-            throw CloudflareBlockedException(request.url.toString(), outcome.reason)
+            throw CloudflareBlockedException(url, outcome.reason, userAgent)
         }
 
         // The cookie jar is consulted again on the retry, so the fresh clearance cookie is sent.
         val retried = chain.proceed(request)
         if (retried.isChallenge()) {
             retried.close()
-            throw CloudflareBlockedException(request.url.toString(), "still challenged after solving")
+            throw CloudflareBlockedException(url, "still challenged after solving", userAgent)
         }
         return retried
     }
 
-    private fun Response.isChallenge() = CloudflareDetector.isChallenge(code, header("Server"), header("cf-mitigated"))
+    private fun Response.isChallenge() = CloudflareDetector.isChallenge(header("cf-mitigated"))
 
     companion object {
         val COOKIE_NAMES = listOf("cf_clearance")

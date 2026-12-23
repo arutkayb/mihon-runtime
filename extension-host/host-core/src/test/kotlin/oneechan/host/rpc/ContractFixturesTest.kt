@@ -74,7 +74,7 @@ class ContractFixturesTest {
         fixture(
             "rpc_response_error",
             RpcResponse.serializer(),
-            RpcResponse("43", error = RpcErrorDto(ErrorCode.CLOUDFLARE, "Blocked by Cloudflare: timeout", true, 403, "https://example.org/x", bigId)),
+            RpcResponse("43", error = RpcErrorDto(ErrorCode.CLOUDFLARE, "Blocked by Cloudflare: bypass disabled", true, null, "https://example.org/x", bigId, userAgent = "Mozilla/5.0 Test")),
         )
         fixture(
             "event_ext_progress",
