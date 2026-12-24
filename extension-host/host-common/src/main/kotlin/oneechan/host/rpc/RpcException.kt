@@ -22,7 +22,7 @@ fun Throwable.toRpcError(
     inSource: Boolean = false,
     sourceId: Long? = null,
 ): RpcErrorDto {
-    val error = unwrap()
+    val error = challenge() ?: unwrap()
     val sid = sourceId?.toString()
     return when (error) {
         is RpcException -> RpcErrorDto(error.code, error.message, error.retryable, error.httpStatus, error.url, sid, error.cause?.trimmedStack())
@@ -50,6 +50,15 @@ fun Throwable.describe(): String {
 }
 
 fun Throwable.trimmedStack(maxLines: Int = 40): String = stackTraceToString().lineSequence().take(maxLines).joinToString("\n")
+
+/**
+ * The challenge behind this failure. OkHttp's suspend helper, RxJava and extensions wrap it in
+ * exceptions of their own, which hold no address.
+ */
+private fun Throwable.challenge(): CloudflareBlockedException? =
+    generateSequence(this) { it.cause }.take(MAX_CAUSES).filterIsInstance<CloudflareBlockedException>().firstOrNull()
+
+private const val MAX_CAUSES = 20
 
 private fun Throwable.unwrap(): Throwable {
     var current: Throwable = this
