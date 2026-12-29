@@ -5,7 +5,8 @@
 -keep,allowshrinking class * extends uy.kohesive.injekt.api.FullTypeReference
 
 # The extension API (ported from Mihon's source-api and core)
--keep class eu.kanade.tachiyomi.** { public protected *; }
+# All members: extensions set private fields of these classes by name (HttpSource.headers$delegate)
+-keep class eu.kanade.tachiyomi.** { *; }
 -keep class tachiyomi.core.common.util.lang.** { public protected *; }
 
 # Libraries extensions are compiled against
