@@ -9,6 +9,11 @@ import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
+import java.security.KeyStore
+import java.security.NoSuchAlgorithmException
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -25,6 +30,7 @@ class NetworkHelper(
     private fun clientBuilder(): OkHttpClient.Builder =
         OkHttpClient
             .Builder()
+            .enableTls13()
             .cookieJar(cookieJar)
             .connectTimeout(30.seconds)
             .readTimeout(30.seconds)
@@ -36,6 +42,24 @@ class NetworkHelper(
                 ),
             ).addInterceptor(UncaughtExceptionInterceptor())
             .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+
+    /**
+     * Play services can put its own TLS provider before Android's, and the "TLS" context of that provider has
+     * TLS 1.3 off. Sites that accept only TLS 1.3 then fail with "Handshake failed".
+     */
+    private fun OkHttpClient.Builder.enableTls13(): OkHttpClient.Builder {
+        val sslContext =
+            try {
+                SSLContext.getInstance("TLSv1.3")
+            } catch (_: NoSuchAlgorithmException) {
+                return this
+            }
+        val trustManagers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        trustManagers.init(null as KeyStore?)
+        val trustManager = trustManagers.trustManagers.filterIsInstance<X509TrustManager>().single()
+        sslContext.init(null, arrayOf(trustManager), null)
+        return sslSocketFactory(sslContext.socketFactory, trustManager)
+    }
 
     val client: OkHttpClient by lazy {
         clientBuilder()
